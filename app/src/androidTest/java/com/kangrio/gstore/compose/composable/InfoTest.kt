@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package com.aurora.store.compose.composable
+package com.kangrio.gstore.compose.composable
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.assertHasClickAction
@@ -11,8 +11,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.AnnotatedString
-import com.aurora.store.IsolatedTest
-import com.aurora.store.R
+import com.kangrio.gstore.IsolatedTest
+import com.kangrio.gstore.R
 import org.junit.Test
 
 class InfoTest : IsolatedTest() {

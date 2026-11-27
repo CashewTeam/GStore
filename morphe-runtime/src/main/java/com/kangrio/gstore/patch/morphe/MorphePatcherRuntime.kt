@@ -1,4 +1,4 @@
-package com.aurora.store.patch.morphe
+package com.kangrio.gstore.patch.morphe
 
 import android.content.Context
 import android.util.Log

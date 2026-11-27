@@ -49,7 +49,7 @@ kotlin {
 }
 
 configure<ApplicationExtension> {
-    namespace = "com.aurora.store"
+    namespace = "com.kangrio.gstore"
     compileSdk {
         version = release(37) {
             minorApiLevel = 0
@@ -75,7 +75,6 @@ configure<ApplicationExtension> {
         testInstrumentationRunner = "com.kangrio.gstore.HiltInstrumentationTestRunner"
         testInstrumentationRunnerArguments["disableAnalytics"] = "true"
 
-        buildConfigField("String", "EXODUS_API_KEY", "\"bbe6ebae4ad45a9cbacb17d69739799b8df2c7ae\"")
         buildConfigField("long", "BUILD_TIMESTAMP", "${lastCommitTimestamp.get()}L")
         buildConfigField("String", "BASE_APPLICATION_ID", "\"com.aurora.store\"")
         buildConfigField("String", "BASE_VERSION_NAME", "\"$baseVersionName\"")
@@ -142,19 +141,6 @@ configure<ApplicationExtension> {
             dimension = "device"
             buildConfigField("Boolean", "SHOW_ANONYMOUS_LOGIN", "true")
         }
-
-        create("huawei") {
-            dimension = "device"
-            versionNameSuffix = "-hw"
-            buildConfigField("Boolean", "SHOW_ANONYMOUS_LOGIN", "false")
-        }
-
-        // This flavor is only for preloaded devices / users who push the app to system
-        create("preload") {
-            dimension = "device"
-            versionNameSuffix = "-preload"
-            buildConfigField("Boolean", "SHOW_ANONYMOUS_LOGIN", "true")
-        }
     }
 
     buildFeatures {
@@ -190,6 +176,10 @@ androidComponents {
             variant.enable = false
         }
     }
+}
+
+tasks.withType<Test>().configureEach {
+    providers.gradleProperty("frosted.apk").orNull?.let { systemProperty("frosted.apk", it) }
 }
 
 ksp {
@@ -295,8 +285,6 @@ dependencies {
     implementation(libs.androidx.room.paging)
 
     implementation(libs.process.phoenix)
-
-    "huaweiImplementation"(libs.huawei.hms.coreservice)
 
     // LeakCanary
     debugImplementation(libs.squareup.leakcanary.android)

@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package com.aurora.store
+package com.kangrio.gstore
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.aurora.store.compose.theme.GStoreTheme
+import com.kangrio.gstore.compose.theme.GStoreTheme
 import org.junit.Rule
 
 /**

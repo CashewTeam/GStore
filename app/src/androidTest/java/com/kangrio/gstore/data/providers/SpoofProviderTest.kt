@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package com.aurora.store.data.providers
+package com.kangrio.gstore.data.providers
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
@@ -46,6 +46,12 @@ class SpoofProviderTest {
         spoofProvider.setSpoofLocale(Locale.JAPAN)
         assertThat(spoofProvider.isLocaleSpoofEnabled).isTrue()
         assertThat(spoofProvider.locale == Locale.JAPAN).isTrue()
+    }
+
+    @Test
+    fun testSpoofingDeviceLocaleDropsRegionUnknownToPlay() {
+        spoofProvider.setSpoofLocale(Locale.forLanguageTag("es-419"))
+        assertThat(spoofProvider.locale).isEqualTo(Locale.forLanguageTag("es"))
     }
 
     @Test
