@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package com.kangrio.gstore
+package com.aurora.store
 
 import android.app.Application
 import android.content.Context

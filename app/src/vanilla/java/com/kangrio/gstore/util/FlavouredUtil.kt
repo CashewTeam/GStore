@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package com.kangrio.gstore.util
+package com.aurora.store.util
 
 import android.content.Context
-import com.kangrio.gstore.Constants
-import com.kangrio.gstore.patch.util.FlavouredUtilPatch
+import com.aurora.Constants
+import com.aurora.store.patch.util.FlavouredUtilPatch
 
 object FlavouredUtil : IFlavouredUtil {
 

@@ -49,7 +49,7 @@ kotlin {
 }
 
 configure<ApplicationExtension> {
-    namespace = "com.kangrio.gstore"
+    namespace = "com.aurora.store"
     compileSdk {
         version = release(37) {
             minorApiLevel = 0

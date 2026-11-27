@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package com.kangrio.gstore.data.receiver
+package com.aurora.store.data.receiver
 
 import dagger.hilt.android.AndroidEntryPoint
 

@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package com.kangrio.gstore.util
+package com.aurora.store.util
 
 import android.content.Context
-import com.kangrio.gstore.extensions.isHuawei
+import com.aurora.extensions.isHuawei
 
 object FlavouredUtil : IFlavouredUtil {
 

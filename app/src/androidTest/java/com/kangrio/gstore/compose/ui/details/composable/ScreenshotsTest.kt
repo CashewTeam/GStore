@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package com.kangrio.gstore.compose.ui.details.composable
+package com.aurora.store.compose.ui.details.composable
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.performSemanticsAction
 import com.aurora.gplayapi.data.models.Artwork
-import com.kangrio.gstore.IsolatedTest
+import com.aurora.store.IsolatedTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

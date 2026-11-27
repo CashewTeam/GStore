@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package com.kangrio.gstore.compose.composable
+package com.aurora.store.compose.composable
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import com.kangrio.gstore.IsolatedTest
+import com.aurora.store.IsolatedTest
 import org.junit.Test
 
 class TopAppBarTest : IsolatedTest() {
