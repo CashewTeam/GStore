@@ -65,8 +65,8 @@ configure<ApplicationExtension> {
             version = release(37)
         }
 
-        val baseVersionCode = 76
-        val baseVersionName = "4.8.4"
+        val baseVersionCode = 77
+        val baseVersionName = "4.8.5"
 
         val patchVersionCode = 10
         versionCode = 11
