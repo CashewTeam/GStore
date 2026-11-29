@@ -157,6 +157,7 @@ jobs:
           name: v${{ steps.apk_version.outputs.version_name }}
           prerelease: ${{ steps.config.outputs.type == 'nightly' }}
           generate_release_notes: true
+          overwrite_files: false
           files: |
             ${{ steps.apk.outputs.directory }}/*.apk
             release/${{ steps.config.outputs.type }}_build.json
