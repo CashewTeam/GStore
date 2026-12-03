@@ -18,8 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aurora.gplayapi.model.App
+import com.kangrio.gstore.R
 import com.kangrio.gstore.util.Preferences
 
 object InstallActionDialog {
@@ -68,11 +70,11 @@ object InstallActionDialog {
                 showDialog = true
             },
             title = {
-                Text("Accept?")
+                Text(stringResource(R.string.patch_modify_confirm_title))
             },
             text = {
                 Column {
-                    Text("This app will be modified to add MicroG compatibility.")
+                    Text(stringResource(R.string.patch_modify_confirm_message))
                     Spacer(Modifier.height(8.dp))
 
                     Row(
@@ -84,7 +86,7 @@ object InstallActionDialog {
                                 showDialog = true
                             }
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.action_cancel))
                         }
                         Spacer(Modifier.width(8.dp))
 
@@ -93,7 +95,7 @@ object InstallActionDialog {
                                 accept()
                             }
                         ) {
-                            Text("Accept")
+                            Text(stringResource(R.string.patch_modify_confirm_accept))
                         }
                         Spacer(Modifier.width(8.dp))
 
@@ -107,7 +109,7 @@ object InstallActionDialog {
                                 accept()
                             }
                         ) {
-                            Text("Always")
+                            Text(stringResource(R.string.patch_modify_confirm_always))
                         }
                     }
                 }

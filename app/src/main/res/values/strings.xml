@@ -770,4 +770,22 @@
     <string name="about_big_thanks_summary">Thanks to the Aurora OSS team for their original project, which this project is based on</string>
 
     <string name="title_morphe">Morphe</string>
+
+    <!-- GStore Patch & Fork UI -->
+    <string name="pref_morphe_toast">Apply official Morphe patches if available (e.g. YouTube)</string>
+    <string name="pref_force_update_title">Force update</string>
+    <string name="pref_force_update_toast">Force all apps to check for updates</string>
+    <string name="patch_modify_confirm_title">Accept?</string>
+    <string name="patch_modify_confirm_message">This app will be modified to add MicroG compatibility.</string>
+    <string name="patch_modify_confirm_accept">Accept</string>
+    <string name="patch_modify_confirm_always">Always</string>
+    <string name="patch_progress_failed">Failed</string>
+    <string name="patch_progress_complete">Complete</string>
+    <string name="patch_progress_preparing">Preparing</string>
+    <string name="patch_progress_title_failed">Patching failed</string>
+    <string name="patch_progress_title_complete">Patching complete</string>
+    <string name="patch_progress_title_running">Patching…</string>
+    <string name="welcome_dialog_title">Welcome to GStore</string>
+    <string name="welcome_dialog_dont_show_again">Don\'t show this again</string>
+    <string name="welcome_dialog_continue">Got it, continue</string>
 </resources>

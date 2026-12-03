@@ -14,9 +14,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kangrio.gstore.R
 import com.kangrio.gstore.patch.state.StepStatus
 import com.kangrio.gstore.patch.util.Patcher
 import kotlinx.coroutines.delay
@@ -48,9 +50,9 @@ fun PatchProgressDialog(packageName: String, displayName: String) {
         ?: state.steps.lastOrNull { it.status == StepStatus.DONE }
 
     val stateLabel = when {
-        state.isError -> "Failed"
-        state.isComplete -> "Complete"
-        else -> currentStep?.label ?: "Preparing"
+        state.isError -> stringResource(R.string.patch_progress_failed)
+        state.isComplete -> stringResource(R.string.patch_progress_complete)
+        else -> currentStep?.label ?: stringResource(R.string.patch_progress_preparing)
     }
 
     AlertDialog(
@@ -65,9 +67,9 @@ fun PatchProgressDialog(packageName: String, displayName: String) {
                 )
                 Text(
                     when {
-                        state.isError -> "Patching failed"
-                        state.isComplete -> "Patching complete"
-                        else -> "Patching..."
+                        state.isError -> stringResource(R.string.patch_progress_title_failed)
+                        state.isComplete -> stringResource(R.string.patch_progress_title_complete)
+                        else -> stringResource(R.string.patch_progress_title_running)
                     },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

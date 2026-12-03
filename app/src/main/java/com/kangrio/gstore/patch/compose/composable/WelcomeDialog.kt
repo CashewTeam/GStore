@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.kangrio.gstore.BuildConfig
+import com.kangrio.gstore.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -128,7 +130,7 @@ object WelcomeDialog {
                         Icon(Icons.Filled.Info, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Welcome to GStore",
+                            text = stringResource(R.string.welcome_dialog_title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
@@ -159,7 +161,7 @@ object WelcomeDialog {
                             onCheckedChange = { dontShowAgain = it },
                         )
                         Text(
-                            text = "Don't show this again",
+                            text = stringResource(R.string.welcome_dialog_dont_show_again),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(start = 4.dp),
                         )
@@ -177,7 +179,7 @@ object WelcomeDialog {
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Got it, continue")
+                        Text(stringResource(R.string.welcome_dialog_continue))
                     }
                 }
             }

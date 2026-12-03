@@ -167,7 +167,7 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { context.toast("Implement official moprhe patches if available eg: Youtube") },
+                    modifier = Modifier.clickable { context.toast(R.string.pref_morphe_toast) },
                     leadingContent = {
                         Icon(
                             painter = painterResource(R.drawable.ic_experiment),
@@ -188,14 +188,14 @@ private fun ScreenContent(onNavigateTo: (Destination) -> Unit = {}) {
             }
             item {
                 ListItem(
-                    modifier = Modifier.clickable { context.toast("Make all apps force to update") },
+                    modifier = Modifier.clickable { context.toast(R.string.pref_force_update_toast) },
                     leadingContent = {
                         Icon(
                             painter = painterResource(R.drawable.ic_cloud_upload),
                             contentDescription = null
                         )
                     },
-                    headlineContent = { Text("Force update") },
+                    headlineContent = { Text(stringResource(R.string.pref_force_update_title)) },
                     trailingContent = {
                         Switch(
                             checked = forceUpdatable,
