@@ -51,6 +51,7 @@ app/src/main/assets/patches/*
 #Exclude signing configurations & keystore
 signing.properties
 *.keystore
+app/androidStudioKey
 
 
 .kotlin/*
