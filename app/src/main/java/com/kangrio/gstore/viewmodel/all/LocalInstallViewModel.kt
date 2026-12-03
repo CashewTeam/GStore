@@ -177,7 +177,7 @@ class LocalInstallViewModel @Inject constructor(
             }
 
             if (autoPatch) {
-                if (Patcher.progressState.isVisible || patchMutex.isLocked) {
+                if (Patcher.progressState.isRunning || patchMutex.isLocked) {
                     _uiState.value = LocalInstallUiState.Error(
                         title = context.getString(R.string.local_install_patch_failed_title),
                         message = context.getString(R.string.local_install_error_patcher_busy),
@@ -188,21 +188,24 @@ class LocalInstallViewModel @Inject constructor(
 
                 val patchError = patchMutex.withLock {
                     _uiState.value = LocalInstallUiState.Patching(pkg)
-                    withContext(Dispatchers.IO) {
-                        runCatching {
-                            Patcher(
-                                context = context,
-                                packageName = pkg.packageName,
-                                apkFiles = stagedApks,
-                                versionCode = pkg.versionCode
-                            ).startWithReplace()
-                        }.exceptionOrNull()
+                    try {
+                        withContext(Dispatchers.IO) {
+                            runCatching {
+                                Patcher(
+                                    context = context,
+                                    packageName = pkg.packageName,
+                                    apkFiles = stagedApks,
+                                    versionCode = pkg.versionCode
+                                ).startWithReplace()
+                            }.exceptionOrNull()
+                        }
+                    } finally {
+                        Patcher.progressState.dismiss()
                     }
                 }
 
                 if (patchError != null) {
                     Log.e(TAG, "Local package patching failed for ${pkg.packageName}", patchError)
-                    Patcher.progressState.dismiss()
                     _uiState.value = LocalInstallUiState.Error(
                         title = context.getString(R.string.local_install_patch_failed_title),
                         message = patchError.localizedMessage?.takeIf { it.isNotBlank() }

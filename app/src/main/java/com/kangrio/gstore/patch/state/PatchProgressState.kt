@@ -25,6 +25,9 @@ class PatchProgressState {
         private set
     var packageName by mutableStateOf("")
 
+    val isRunning: Boolean
+        get() = isVisible && !isComplete && !isError
+
     val steps = mutableStateListOf<PatchStep>()
 
     fun start(pkg: String, stepLabels: List<String>) {
