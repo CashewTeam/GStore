@@ -54,3 +54,14 @@ signing.properties
 
 
 .kotlin/*
+
+# Native / CMake build temp files
+.cxx/
+.externalNativeBuild/
+
+# OS & editor temporary files
+Thumbs.db
+*.tmp
+*.swp
+*.bak
+
