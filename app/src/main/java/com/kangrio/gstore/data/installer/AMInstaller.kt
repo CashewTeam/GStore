@@ -80,6 +80,7 @@ class AMInstaller @Inject constructor(
     }
 
     fun zip(files: List<File>, zipFile: File): File {
+        zipFile.parentFile?.mkdirs()
         ZipOutputStream(zipFile.outputStream()).use { zipOutput ->
             files.forEach { file ->
                 file.inputStream().use { input ->

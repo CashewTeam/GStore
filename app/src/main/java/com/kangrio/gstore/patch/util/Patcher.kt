@@ -132,6 +132,7 @@ class Patcher(val context: Context, val packageName: String, val apkFiles: List<
                 progressState.completeStep(0)
             } else {
                 progressState.failStep(0, "Applying Morphe patches failed")
+                throw IllegalStateException("Applying Morphe patches failed")
             }
 
             progressState.beginStep(1, messages[1])

@@ -28,12 +28,15 @@ import com.kangrio.gstore.data.receiver.PackageManagerReceiver
 import com.kangrio.gstore.util.CommonUtil
 import com.kangrio.gstore.util.NotificationUtil
 import com.kangrio.gstore.util.PackageUtil
+import com.kangrio.gstore.util.PathUtil
 import com.kangrio.gstore.util.Preferences
 import com.google.android.material.color.DynamicColors
 import com.kangrio.gstore.patch.AuroraAppPatch
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 
 @HiltAndroidApp
@@ -103,6 +106,9 @@ class AuroraApp : Application(), Configuration.Provider, SingletonImageLoader.Fa
         )
 
         CommonUtil.cleanupInstallationSessions(applicationContext)
+        scope.launch(Dispatchers.IO) {
+            runCatching { PathUtil.getLocalInstallRootDir(applicationContext).deleteRecursively() }
+        }
     }
 
     private val foregroundTracker = object : ActivityLifecycleCallbacks {

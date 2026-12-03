@@ -788,4 +788,37 @@
     <string name="welcome_dialog_title">Welcome to GStore</string>
     <string name="welcome_dialog_dont_show_again">Don\'t show this again</string>
     <string name="welcome_dialog_continue">Got it, continue</string>
+
+    <!-- Local package installation -->
+    <string name="local_install_banner_title">Install local package</string>
+    <string name="local_install_banner_subtitle">APK · XAPK · APKS · APKM</string>
+    <string name="local_install_button">Install APK</string>
+    <string name="local_install_parsing">Reading package…</string>
+    <string name="local_install_auto_patch_title">Auto-patch before install</string>
+    <string name="local_install_auto_patch_desc">Apply GStore MicroG compatibility patch and re-sign before installing</string>
+    <string name="local_install_auto_patch_morphe_desc">Apply GStore compatibility and Morphe patches (if enabled) before installing</string>
+    <string name="local_install_auto_patch_already_patched">This package already includes GStore patches; re-patching is disabled by default</string>
+    <string name="local_install_auto_patch_self_skipped">Skipped for GStore itself</string>
+    <string name="local_install_signature_conflict_warning">An unpatched version is already installed. Installing a patched build may fail due to a signature mismatch unless you uninstall the existing app first.</string>
+    <string name="local_install_splits_header">Split APKs (%1$d / %2$d selected)</string>
+    <string name="local_install_split_base">Base APK</string>
+    <string name="local_install_obb_info">Includes %1$d OBB expansion file(s) (%2$s)</string>
+    <string name="local_install_status_new">New installation</string>
+    <string name="local_install_status_update">Update from %1$s</string>
+    <string name="local_install_status_reinstall">Reinstall same version</string>
+    <string name="local_install_status_downgrade">Older than installed (%1$s)</string>
+    <string name="local_install_action_patch_and_install">Patch &amp; install</string>
+    <string name="local_install_retry_without_patch">Install without patching</string>
+    <string name="local_install_success">Local installation complete</string>
+    <string name="local_install_parse_failed_title">Failed to read package</string>
+    <string name="local_install_patch_failed_title">Auto-patching failed</string>
+    <string name="local_install_patch_failed_message">Failed to apply GStore patches to this package</string>
+    <string name="local_install_failed_title">Installation failed</string>
+    <string name="local_install_native_split_fallback">Native installer does not support split APKs, switched to Session installer</string>
+    <string name="local_install_error_encrypted_apkm">Legacy encrypted APKM files are not supported</string>
+    <string name="local_install_error_invalid_archive">Invalid or corrupted package file</string>
+    <string name="local_install_error_unsupported_format">Unsupported file format. Choose an APK, XAPK, APKS, or APKM file</string>
+    <string name="local_install_error_no_apks">No installable APK files were found in the selected package</string>
+    <string name="local_install_error_no_package_info">Could not read package name from the selected APK</string>
+    <string name="local_install_error_patcher_busy">Another patching task is currently in progress. Please wait for it to finish</string>
 </resources>

@@ -24,8 +24,10 @@ import com.kangrio.extensions.toast
 import com.kangrio.gstore.BuildConfig
 import com.kangrio.gstore.R
 import com.kangrio.gstore.data.installer.base.IInstaller
+import com.kangrio.gstore.data.installer.base.InstallerBase
 import com.kangrio.gstore.data.model.Installer
 import com.kangrio.gstore.data.model.InstallerInfo
+import com.kangrio.gstore.data.room.download.Download
 import com.kangrio.gstore.util.PackageUtil
 import com.kangrio.gstore.util.PackageUtil.hasMicroGCompanion
 import com.kangrio.gstore.util.Preferences
@@ -33,6 +35,7 @@ import com.kangrio.gstore.util.Preferences.PREFERENCE_INSTALLER_ID
 import com.kangrio.gstore.util.Preferences.PREFERENCE_PLAY_ATTRIBUTED_INSTALLS
 import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import rikka.shizuku.Shizuku
@@ -324,5 +327,21 @@ class AppInstaller @Inject constructor(
         }
 
         return installer
+    }
+
+    /**
+     * Installs a locally staged set of APK files using the preferred installer, falling back to
+     * [SessionInstaller] when split APKs are handed to [NativeInstaller].
+     */
+    fun installLocal(download: Download, apkFiles: List<File>) {
+        InstallerBase.registerLocalFiles(download.packageName, download.versionCode, apkFiles)
+        val preferred = getPreferredInstaller(notifyOnFallback = true)
+        val installer = if (apkFiles.size > 1 && preferred === nativeInstaller) {
+            context.toast(R.string.local_install_native_split_fallback)
+            sessionInstaller
+        } else {
+            preferred
+        }
+        installer.install(download)
     }
 }

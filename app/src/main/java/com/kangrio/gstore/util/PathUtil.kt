@@ -18,6 +18,7 @@ object PathUtil {
     private const val LIBRARIES = "libraries"
     private const val DOWNLOADS = "Downloads"
     private const val SPOOF = "SpoofConfigs"
+    private const val LOCAL_INSTALL = "LocalInstall"
 
     fun getOldDownloadDirectories(context: Context): List<File> = listOf(
         File(context.filesDir, DOWNLOADS), // till 4.4.2
@@ -154,4 +155,9 @@ object PathUtil {
         file.createNewFile()
         return file
     }
+
+    fun getLocalInstallRootDir(context: Context): File = File(context.cacheDir, LOCAL_INSTALL)
+
+    fun createLocalInstallSessionDir(context: Context): File =
+        File(getLocalInstallRootDir(context), UUID.randomUUID().toString()).apply { mkdirs() }
 }
