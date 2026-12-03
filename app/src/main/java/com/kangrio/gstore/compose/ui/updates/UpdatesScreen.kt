@@ -30,8 +30,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +43,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kangrio.extensions.copyToClipBoard
@@ -65,6 +70,7 @@ import com.kangrio.gstore.viewmodel.all.UpdatesViewModel
 fun UpdatesScreen(
     viewModel: UpdatesViewModel = hiltViewModel(),
     localInstallViewModel: LocalInstallViewModel = hiltViewModel(),
+    initialLocalPackageUri: String? = null,
     onNavigateTo: (Destination) -> Unit = {},
     onRequestUpdate: (Update) -> Unit = {},
     onRequestUpdateAll: (List<Update>) -> Unit = {},
@@ -79,6 +85,14 @@ fun UpdatesScreen(
     val fetchingUpdates by viewModel.fetchingUpdates.collectAsStateWithLifecycle()
     val installing by viewModel.installing.collectAsStateWithLifecycle()
     val localInstallState by localInstallViewModel.uiState.collectAsStateWithLifecycle()
+
+    var handledInitialUri by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(initialLocalPackageUri) {
+        if (!initialLocalPackageUri.isNullOrBlank() && handledInitialUri != initialLocalPackageUri) {
+            handledInitialUri = initialLocalPackageUri
+            localInstallViewModel.parseUri(initialLocalPackageUri.toUri())
+        }
+    }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()

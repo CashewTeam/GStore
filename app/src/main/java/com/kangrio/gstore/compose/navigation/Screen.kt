@@ -120,5 +120,8 @@ sealed class Screen : NavKey, Parcelable {
     data class Splash(val packageName: String? = null) : Screen()
 
     @Serializable
-    data class Main(val initialTab: Int = 0) : Screen()
+    data class Main(
+        val initialTab: Int = 0,
+        val localPackageUri: String? = null
+    ) : Screen()
 }

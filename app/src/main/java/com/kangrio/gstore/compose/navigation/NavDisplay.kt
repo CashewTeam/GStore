@@ -246,6 +246,7 @@ fun NavDisplay(startDestination: NavKey) {
             entry<Screen.Main> { screen ->
                 MainScreen(
                     initialTab = screen.initialTab,
+                    initialLocalPackageUri = screen.localPackageUri,
                     onNavigateTo = ::navigate
                 )
             }

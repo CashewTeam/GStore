@@ -53,6 +53,7 @@ import com.kangrio.gstore.compose.ui.commons.MoreSheet
 import com.kangrio.gstore.compose.ui.commons.NetworkScreen
 import com.kangrio.gstore.compose.ui.sheets.AppUpdateSheet
 import com.kangrio.gstore.compose.ui.updates.UpdatesScreen
+import com.kangrio.gstore.data.installer.local.LocalInstallUiState
 import com.kangrio.gstore.data.model.ExodusTracker
 import com.kangrio.gstore.data.model.NetworkStatus
 import com.kangrio.gstore.data.model.PermissionType
@@ -66,6 +67,7 @@ import com.kangrio.gstore.util.Preferences
 import com.kangrio.gstore.util.Preferences.PREFERENCE_UPDATES_WARN_PERMISSIONS
 import com.kangrio.gstore.util.Preferences.PREFERENCE_UPDATES_WARN_TRACKERS
 import com.kangrio.gstore.util.StorageUtil
+import com.kangrio.gstore.viewmodel.all.LocalInstallViewModel
 import com.kangrio.gstore.viewmodel.all.UpdatesViewModel
 import com.kangrio.gstore.viewmodel.notifications.NotificationsViewModel
 import kotlinx.coroutines.Job
@@ -83,14 +85,17 @@ private enum class MainTab(
 @Composable
 fun MainScreen(
     initialTab: Int = 0,
+    initialLocalPackageUri: String? = null,
     mainViewModel: MainViewModel = hiltViewModel(),
     updatesViewModel: UpdatesViewModel = hiltViewModel(),
+    localInstallViewModel: LocalInstallViewModel = hiltViewModel(),
     notificationsViewModel: NotificationsViewModel = hiltViewModel(),
     onNavigateTo: (Destination) -> Unit = {}
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val networkStatus = LocalNetworkStatus.current
+    val localInstallState by localInstallViewModel.uiState.collectAsStateWithLifecycle()
     val updates by mainViewModel.updateHelper.updates.collectAsStateWithLifecycle(
         initialValue = null
     )
@@ -180,7 +185,10 @@ fun MainScreen(
         }
     }
 
-    if (networkStatus == NetworkStatus.UNAVAILABLE) {
+    if (networkStatus == NetworkStatus.UNAVAILABLE &&
+        initialLocalPackageUri == null &&
+        localInstallState is LocalInstallUiState.Idle
+    ) {
         NetworkScreen()
         return
     }
@@ -300,6 +308,8 @@ fun MainScreen(
                     MainTab.UPDATES -> {
                         UpdatesScreen(
                             viewModel = updatesViewModel,
+                            localInstallViewModel = localInstallViewModel,
+                            initialLocalPackageUri = initialLocalPackageUri,
                             onNavigateTo = ::handleNavigation,
                             onRequestUpdate = { update ->
                                 if (warnPermissions && update.newPermissions.isNotEmpty()) {

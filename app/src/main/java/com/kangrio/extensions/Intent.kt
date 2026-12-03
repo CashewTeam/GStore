@@ -6,8 +6,10 @@
 package com.kangrio.extensions
 
 import android.content.Intent
+import android.net.Uri
 import android.net.UrlQuerySanitizer
 import android.os.Bundle
+import androidx.core.content.IntentCompat
 
 fun Intent.getPackageName(fallbackBundle: Bundle? = null): String? = when (action) {
     Intent.ACTION_VIEW -> {
@@ -26,4 +28,22 @@ fun Intent.getPackageName(fallbackBundle: Bundle? = null): String? = when (actio
     else -> {
         extras?.getString("packageName") ?: fallbackBundle?.getString("packageName")
     }
+}
+
+fun Intent.getLocalPackageUri(): Uri? = when (action) {
+    Intent.ACTION_VIEW -> data?.takeIf {
+        it.scheme.equals("content", ignoreCase = true) ||
+            it.scheme.equals("file", ignoreCase = true)
+    }
+
+    Intent.ACTION_SEND -> {
+        if (type.equals("text/plain", ignoreCase = true)) {
+            null
+        } else {
+            IntentCompat.getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java)
+                ?: clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+        }
+    }
+
+    else -> null
 }

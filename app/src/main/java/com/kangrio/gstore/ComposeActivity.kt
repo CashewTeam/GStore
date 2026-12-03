@@ -25,6 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kangrio.extensions.getLocalPackageUri
 import com.kangrio.extensions.getPackageName
 import com.kangrio.gstore.R
 import com.kangrio.gstore.compose.composition.LocalNetworkStatus
@@ -157,6 +158,11 @@ class ComposeActivity : FragmentActivity() {
 
         // SEND / SHOW_APP_INFO — getPackageName() handles both
         intent.getPackageName()?.let { return Screen.AppDetails(it) }
+
+        // Local package file open-with / share (APK, XAPK, APKS, APKM)
+        intent.getLocalPackageUri()?.let {
+            return Screen.Main(initialTab = 2, localPackageUri = it.toString())
+        }
 
         return defaultStart()
     }
