@@ -137,7 +137,7 @@ GStoreCN 支持直接安装设备本地存储的第三方安装包，并在安�
 
 GStoreCN 无法保证所有应用在所有设备上都能正常运行，常见限制包括：
 
-- 强依赖 Play Integrity 或设备认证的应用。
+- 强依赖 Play Integrity 或设备认证的应用（比如ChatGPT）。
 - 依赖 Google 专有闭源服务的应用。
 - 原生层（Native）自行校验服务包名或签名的应用。
 - 受 DRM 保护且强依赖特定 Widevine 级别的内容。
