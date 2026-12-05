@@ -347,7 +347,13 @@ class DownloadWorker @AssistedInject constructor(
             return onFailure(VerificationFailedException())
         }
 
-        startPatch(download)
+        try {
+            startPatch(download)
+        } catch (exception: Exception) {
+            Log.e(TAG, "Failed to patch ${download.packageName}", exception)
+            Patcher.progressState.dismiss()
+            return onFailure(exception)
+        }
 
         Log.i(TAG, "Finished downloading & verifying ${download.packageName}")
         notifyStatus(DownloadStatus.COMPLETED)

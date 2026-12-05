@@ -27,7 +27,7 @@ object UpdateWorkerPatch {
 
                 if (microGBundle.isEmpty()) return@withContext null
 
-                val microGLatestRelease = MicroGUpdate.getLatestRelease()
+                val microGLatestRelease = MicroGUpdate.getLatestRelease() ?: return@withContext null
                 microGBundle.forEach { pkg ->
                     val externalApk =
                         MicroGUpdate.getUpdate(pkg, microGLatestRelease) ?: return@forEach

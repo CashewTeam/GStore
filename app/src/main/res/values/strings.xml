@@ -821,4 +821,5 @@
     <string name="local_install_error_no_apks">No installable APK files were found in the selected package</string>
     <string name="local_install_error_no_package_info">Could not read package name from the selected APK</string>
     <string name="local_install_error_patcher_busy">Another patching task is currently in progress. Please wait for it to finish</string>
+    <string name="microg_fetch_latest_fallback">Could not fetch latest microG release; using built-in version</string>
 </resources>

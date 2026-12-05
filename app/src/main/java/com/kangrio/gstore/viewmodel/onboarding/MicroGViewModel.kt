@@ -6,15 +6,19 @@
 package com.kangrio.gstore.viewmodel.onboarding
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aurora.gplayapi.model.AppFile
 import com.kangrio.Constants.PACKAGE_NAME_GMS
 import com.kangrio.Constants.PACKAGE_NAME_PLAY_STORE
-import com.aurora.gplayapi.model.AppFile
+import com.kangrio.extensions.TAG
+import com.kangrio.extensions.toast
 import com.kangrio.gstore.AuroraApp
+import com.kangrio.gstore.R
 import com.kangrio.gstore.data.event.InstallerEvent
 import com.kangrio.gstore.data.helper.DownloadHelper
 import com.kangrio.gstore.data.model.DownloadStatus
@@ -30,11 +34,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
 
 data class MicroGUIState(
     val items: List<ExternalItem> = emptyList(),
@@ -55,22 +61,23 @@ class MicroGViewModel @Inject constructor(
     @ApplicationContext
     private val context: Context,
     private val downloadHelper: DownloadHelper,
-    networkProvider: NetworkProvider
+    networkProvider: NetworkProvider,
+    private val okHttpClient: OkHttpClient
 ) : ViewModel() {
 
     companion object {
         private const val BASE_URL =
-            "https://github.com/microg/GmsCore/releases/download"
-        private const val MICROG_VERSION = "v0.3.15.250932"
-        private const val GMS_VERSION_CODE = 250932030
-        private const val COMPANION_VERSION_CODE = 84022630
+            "https://github.com/GStore0/GmsCore/releases/download"
+        private const val MICROG_VERSION = "v0.3.18.1.252432"
+        private const val GMS_VERSION_CODE = 252432038
+        private const val COMPANION_VERSION_CODE = 84022638
 
         private const val MICROG_DOWNLOAD_URL =
-            "$BASE_URL/$MICROG_VERSION/$PACKAGE_NAME_GMS-$GMS_VERSION_CODE-hw.apk"
+            "$BASE_URL/$MICROG_VERSION/$PACKAGE_NAME_GMS-$GMS_VERSION_CODE.apk"
         private const val FAKE_STORE_DOWNLOAD_URL =
-            "$BASE_URL/$MICROG_VERSION/$PACKAGE_NAME_PLAY_STORE-$COMPANION_VERSION_CODE-hw.apk"
+            "$BASE_URL/$MICROG_VERSION/$PACKAGE_NAME_PLAY_STORE-$COMPANION_VERSION_CODE.apk"
 
-        private const val ICON_BASE_URL = "https://raw.githubusercontent.com/microg"
+        private const val ICON_BASE_URL = "https://raw.githubusercontent.com/GStore0/GmsCore"
         private const val ICON_FILE_PATH = "src/main/res/mipmap-xxxhdpi/ic_app.png"
     }
 
@@ -82,14 +89,14 @@ class MicroGViewModel @Inject constructor(
         versionCode = GMS_VERSION_CODE.toLong(),
         versionName = MICROG_VERSION,
         displayName = "microG Services",
-        iconURL = "$ICON_BASE_URL/GmsCore/refs/heads/master/play-services-core/$ICON_FILE_PATH",
+        iconURL = "$ICON_BASE_URL/refs/heads/master/play-services-core/$ICON_FILE_PATH",
         developerName = "microG Team",
         fileList = listOf(
             AppFile(
                 url = MICROG_DOWNLOAD_URL,
-                name = "$PACKAGE_NAME_GMS-$GMS_VERSION_CODE-hw.apk",
-                size = 92834436,
-                sha256 = "896de0917313504cd8406b725b4cb420bfea26e1a50f7dd37f9175c0bfbab2ac"
+                name = "$PACKAGE_NAME_GMS-$GMS_VERSION_CODE.apk",
+                size = 108280108,
+                sha256 = "95b6a7a8cce9623dcd13d7184b090c630e3df14777174d833f19b245e3a4606a"
             )
         )
     )
@@ -99,19 +106,24 @@ class MicroGViewModel @Inject constructor(
         versionCode = COMPANION_VERSION_CODE.toLong(),
         versionName = MICROG_VERSION,
         displayName = "microG Companion",
-        iconURL = "$ICON_BASE_URL/FakeStore/refs/heads/main/fake-store/$ICON_FILE_PATH",
+        iconURL = "$ICON_BASE_URL/refs/heads/master/vending-app/$ICON_FILE_PATH",
         developerName = "microG Team",
         fileList = listOf(
             AppFile(
                 url = FAKE_STORE_DOWNLOAD_URL,
-                name = "$PACKAGE_NAME_PLAY_STORE-$COMPANION_VERSION_CODE-hw.apk",
-                size = 4641800,
-                sha256 = "a215e44bd89a4e5078fd7babf7baa7b47b69ac27fca13e9c0abfedc33cb087d7"
+                name = "$PACKAGE_NAME_PLAY_STORE-$COMPANION_VERSION_CODE.apk",
+                size = 4212482,
+                sha256 = "03327e92a00c820625f4977baabaa29b5df59571aa95c132314a237ec7d8a73b"
             )
         )
     )
 
-    private var bundle = listOf(microGServiceApk, microGCompanionApk)
+    private val bundleFlow = MutableStateFlow(listOf(microGServiceApk, microGCompanionApk))
+    private var bundle: List<ExternalApk>
+        get() = bundleFlow.value
+        set(value) {
+            bundleFlow.value = value
+        }
 
     init {
         AuroraApp.events.installerEvent.onEach { event ->
@@ -132,11 +144,14 @@ class MicroGViewModel @Inject constructor(
 
             combine(
                 downloadHelper.downloadsList,
-                networkProvider.status.onStart { emit(NetworkStatus.AVAILABLE) }
-            ) { downloads, network ->
+                networkProvider.status.onStart { emit(NetworkStatus.AVAILABLE) },
+                bundleFlow
+            ) { downloads, network, currentBundle ->
                 val byPackage = downloads.associateBy { it.packageName }
                 MicroGUIState(
-                    items = bundle.map { apk -> buildItem(apk, byPackage[apk.packageName]) },
+                    items = currentBundle.map { apk ->
+                        buildItem(apk, byPackage[apk.packageName])
+                    },
                     isOnline = network == NetworkStatus.AVAILABLE
                 )
             }.onEach { uiState = it }.launchIn(viewModelScope)
@@ -145,8 +160,22 @@ class MicroGViewModel @Inject constructor(
 
     fun downloadMicroG() {
         viewModelScope.launch(Dispatchers.IO) {
-            bundle = MicroGUpdate.getLatestVersionBundle()
-            bundle.forEach { enqueueIfNeeded(it) }
+            val latestBundle = runCatching {
+                MicroGUpdate.getLatestVersionBundle(okHttpClient)
+            }.getOrNull()
+
+            if (!latestBundle.isNullOrEmpty()) {
+                bundle = latestBundle
+            } else {
+                Log.w(TAG, "Falling back to built-in microG bundle")
+                context.toast(R.string.microg_fetch_latest_fallback)
+            }
+
+            bundle.forEach { apk ->
+                runCatching { enqueueIfNeeded(apk) }.onFailure { error ->
+                    Log.e(TAG, "Failed to enqueue ${apk.packageName}", error)
+                }
+            }
         }
     }
 

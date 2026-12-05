@@ -1,11 +1,12 @@
 package com.kangrio.gstore.patch.apps.update
 
-
-import com.kangrio.Constants.PACKAGE_NAME_GMS
-import com.kangrio.Constants.PACKAGE_NAME_PLAY_STORE
+import android.util.Log
 import com.aurora.gplayapi.internal.LocaleSerializer
 import com.aurora.gplayapi.internal.PropertiesSerializer
 import com.aurora.gplayapi.model.AppFile
+import com.kangrio.Constants.PACKAGE_NAME_GMS
+import com.kangrio.Constants.PACKAGE_NAME_PLAY_STORE
+import com.kangrio.extensions.TAG
 import com.kangrio.gstore.data.room.suite.ExternalApk
 import com.kangrio.gstore.patch.data.GitHubRelease
 import kotlinx.serialization.json.Json
@@ -31,57 +32,63 @@ class MicroGUpdate {
             explicitNulls = false
         }
 
-        fun getLatestRelease(): GitHubRelease {
-            val client = OkHttpClient()
+        fun getLatestRelease(httpClient: OkHttpClient? = null): GitHubRelease? {
+            val client = httpClient ?: OkHttpClient()
 
-            try {
+            return try {
                 val request = Request.Builder()
                     .url("https://api.github.com/repos/$MICRO_REPO/releases/latest")
                     .addHeader("Accept", "*/*")
                     .addHeader("User-Agent", "request")
                     .build()
 
-                val response = client.newCall(request).execute()
-                val body = response.body.string()
-
-                return json.decodeFromString<GitHubRelease>(body)
+                client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        Log.w(TAG, "Failed to fetch microG release: HTTP ${response.code}")
+                        return null
+                    }
+                    val body = response.body.string()
+                    json.decodeFromString<GitHubRelease>(body)
+                }
             } catch (e: Exception) {
-                e.printStackTrace()
-                return GitHubRelease()
+                Log.e(TAG, "Failed to fetch latest microG release", e)
+                null
             } finally {
-                client.dispatcher.executorService.shutdown()
+                if (httpClient == null) {
+                    client.dispatcher.executorService.shutdown()
+                }
             }
         }
 
-        fun getUpdate(packageName: String, githubRelease: GitHubRelease): ExternalApk? {
-            return when(packageName) {
-                PACKAGE_NAME_GMS -> {
-                    getMicroGApk(githubRelease)
-                }
-
-                PACKAGE_NAME_PLAY_STORE -> {
-                    getCompanionApk(githubRelease)
-                }
-
+        fun getUpdate(packageName: String, githubRelease: GitHubRelease): ExternalApk? =
+            when (packageName) {
+                PACKAGE_NAME_GMS -> getMicroGApk(githubRelease)
+                PACKAGE_NAME_PLAY_STORE -> getCompanionApk(githubRelease)
                 else -> null
             }
-        }
 
-        fun getMicroGApk(githubRelease: GitHubRelease) : ExternalApk {
+        fun getMicroGApk(githubRelease: GitHubRelease): ExternalApk? {
             val latestGms = githubRelease.assets
                 .filter { it.name.contains(PACKAGE_NAME_GMS) }
                 .filter { it.name.endsWith(".apk") }
-                .first { !it.name.contains("hw") }
+                .firstOrNull { !it.name.contains("hw") }
+                ?: return null
 
+            val versionCode = latestGms.name
+                .removeSuffix(".apk")
+                .split("-")
+                .lastOrNull()
+                ?.toLongOrNull()
+                ?: return null
 
             return ExternalApk(
                 packageName = PACKAGE_NAME_GMS,
-                versionCode = latestGms.name.removeSuffix(".apk").split("-").last().toLong(),
+                versionCode = versionCode,
                 versionName = githubRelease.tag_name,
                 displayName = "microG Services",
                 iconURL = "$ICON_BASE_URL/refs/heads/master/play-services-core/$ICON_FILE_PATH",
                 developerName = "microG Team",
-                fileList =  listOf(
+                fileList = listOf(
                     AppFile(
                         url = latestGms.browser_download_url,
                         name = latestGms.name,
@@ -92,21 +99,28 @@ class MicroGUpdate {
             )
         }
 
-        fun getCompanionApk(githubRelease: GitHubRelease) : ExternalApk {
+        fun getCompanionApk(githubRelease: GitHubRelease): ExternalApk? {
             val latestCompanion = githubRelease.assets
                 .filter { it.name.contains(PACKAGE_NAME_PLAY_STORE) }
                 .filter { it.name.endsWith(".apk") }
-                .first { !it.name.contains("hw") }
+                .firstOrNull { !it.name.contains("hw") }
+                ?: return null
 
+            val versionCode = latestCompanion.name
+                .removeSuffix(".apk")
+                .split("-")
+                .lastOrNull()
+                ?.toLongOrNull()
+                ?: return null
 
             return ExternalApk(
                 packageName = PACKAGE_NAME_PLAY_STORE,
-                versionCode = latestCompanion.name.removeSuffix(".apk").split("-").last().toLong(),
+                versionCode = versionCode,
                 versionName = githubRelease.tag_name,
                 displayName = "microG Companion",
                 iconURL = "$ICON_BASE_URL/refs/heads/master/vending-app/$ICON_FILE_PATH",
                 developerName = "microG Team",
-                fileList =  listOf(
+                fileList = listOf(
                     AppFile(
                         url = latestCompanion.browser_download_url,
                         name = latestCompanion.name,
@@ -117,10 +131,10 @@ class MicroGUpdate {
             )
         }
 
-        fun getLatestVersionBundle(): List<ExternalApk> {
-            val githubRelease = getLatestRelease()
-            val microGServiceLatestApk = getMicroGApk(githubRelease)
-            val microGCompanionLatestApk = getCompanionApk(githubRelease)
+        fun getLatestVersionBundle(httpClient: OkHttpClient? = null): List<ExternalApk>? {
+            val githubRelease = getLatestRelease(httpClient) ?: return null
+            val microGServiceLatestApk = getMicroGApk(githubRelease) ?: return null
+            val microGCompanionLatestApk = getCompanionApk(githubRelease) ?: return null
 
             return listOf(microGServiceLatestApk, microGCompanionLatestApk)
         }

@@ -64,10 +64,15 @@ class MicroGInstallerActivity : Activity() {
             return finish()
         }
 
-        startActivityForResult(
-            buildMicroGInstallIntent(files),
-            REQUEST_CODE
-        )
+        try {
+            startActivityForResult(
+                buildMicroGInstallIntent(files),
+                REQUEST_CODE
+            )
+        } catch (exception: Exception) {
+            Log.e(TAG, "Failed to launch MicroG installer", exception)
+            finish()
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

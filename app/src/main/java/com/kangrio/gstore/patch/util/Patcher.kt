@@ -68,7 +68,7 @@ class Patcher(val context: Context, val packageName: String, val apkFiles: List<
                 patchedApk.delete()
             }
         } catch (e: Exception) {
-            progressState.finish()
+            progressState.dismiss()
             throw e
         }
 
@@ -236,6 +236,8 @@ class Patcher(val context: Context, val packageName: String, val apkFiles: List<
             apkModule.destroy()
         } catch (e: Exception) {
             progressState.failStep(patchStepIndex, e.message ?: "Failed on ${originalApk.name}")
+            patchedApk.delete()
+            throw e
         } finally {
             apkModule.destroy()
         }
@@ -255,6 +257,8 @@ class Patcher(val context: Context, val packageName: String, val apkFiles: List<
             ApkSignerHelper.signApk(context, apkFile, outputFile)
         } catch (e: Exception) {
             progressState.failStep(patchStepIndex, e.message ?: "Failed on ${apkFile.name}")
+            outputFile.delete()
+            throw e
         }
         progressState.completeStep(patchStepIndex)
         return outputFile
